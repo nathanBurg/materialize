@@ -11,6 +11,11 @@
 
 Parts and assemblies are written in [build123d](https://github.com/gumyr/build123d) Python. Every build runs geometric QA against a design playbook, and features that flex, snap, clamp, or press-fit get functional verification, including gmsh + CalculiX FEA for compliant clamps. Approved designs are sliced with OrcaSlicer and checked again in the gcode. Approved jobs go to Bambu Lab printers through a Rust printer client and an authenticated gateway, with status, camera frames, and a recorded outcome. A local 3D viewer shows every published revision, assemblies, and sliced toolpaths layer by layer.
 
+<p align="center">
+  <img src="docs/images/viewer-assembly-screw-clamp.png" alt="Full screw clamp assembly in the local 3D viewer" width="100%"><br>
+  <sub><code>examples/screw_clamp</code> in the local 3D viewer (<code>materialize view</code>): multi-part assembly tree, cutaway housing, and Explode slider</sub>
+</p>
+
 <table>
   <tr>
     <td align="center" width="50%"><img src="docs/images/hero-cam3-rig.png" alt="Raspberry Pi Camera Module 3 on the printed cam3 mount"><br><sub><code>examples/cam3_rig</code>: Camera Module 3 on the printed cam3 mount</sub></td>
