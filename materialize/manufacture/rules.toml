@@ -1,0 +1,39 @@
+# Generic machining checks for Phase 1. Findings are warnings, not failures.
+# Nothing here is a vendor profile. Edit the numbers for the shop you use.
+# Parts in this repo are 6061 aluminum plate, 3 to 6 mm, so the defaults are
+# aimed at that and not at a particular service's design guide.
+#
+# Plate thickness_tolerance_mm is the exception: a plate whose geometry is
+# not the declared stock is rejected, because a DXF of the wrong thickness
+# would be a different part. max_wall_tilt_deg is the same kind of gate.
+# A wall tilted more than that is not treated as an extruded plate.
+
+[plate_cutting]
+# A hole smaller than either limit warns. The thickness multiple is how the
+# diameter compares to the stock. The absolute floor still applies when the
+# stock is very thin. The larger of the two is the limit that is used.
+# The same limit is the minimum width of an internal slot or other cutout.
+min_hole_diameter_mm = 1.5
+min_hole_diameter_over_thickness = 0.8
+# Distance from a hole or cutout to the outer edge. Again the larger of the
+# absolute distance and the thickness multiple is the limit.
+min_hole_to_edge_mm = 2.0
+min_hole_to_edge_over_thickness = 1.0
+thickness_tolerance_mm = 0.05
+max_wall_tilt_deg = 1.0
+
+[cnc_milling]
+# Internal vertical corners (spindle along +Z) whose radius is below this
+# warn. A sharp corner has radius 0. 0 flags only sharp corners. A positive
+# value is the smallest corner radius the tool can leave.
+min_internal_corner_radius_mm = 1.0
+# Remaining material between two opposite parallel faces, and between two
+# coaxial cylinders. This catches a thin wall, a thin floor under a pocket,
+# and a bored cylindrical wall. Drafted and freeform walls are not measured;
+# see the TODO in checks.py. A real wall thinner than 0.05 mm still warns.
+min_wall_thickness_mm = 1.0
+# How far an edge or face may lean from +Z and still count as vertical.
+vertical_tolerance_deg = 5.0
+# The part's Z extent may exceed the declared stock by this much before a
+# warning. A shorter part is normal: the stock is faced down.
+stock_tolerance_mm = 0.05

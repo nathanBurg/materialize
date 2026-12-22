@@ -1,0 +1,13 @@
+[Unit]
+Description=materialize printer gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/materialize/gateway.env
+ExecStart=/usr/local/bin/materialize-gateway
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

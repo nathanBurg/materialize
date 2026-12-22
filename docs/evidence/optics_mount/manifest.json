@@ -1,0 +1,57 @@
+{
+  "schema": "materialize.manufacture.v1",
+  "generated_at": "2026-11-10T00:00:00+00:00",
+  "design_id": "optics_mount",
+  "design_version": "1",
+  "git_sha": "0000000000000000000000000000000000000000",
+  "process": "cnc_milling",
+  "material": "6061-T6 aluminum",
+  "stock_thickness_mm": 6.0,
+  "finish": "as_machined",
+  "units": "mm",
+  "step_schema": "AP214",
+  "geometry": {
+    "solids": 1,
+    "volume_mm3": 6226.49475,
+    "bounding_box_mm": {
+      "min": [
+        -20.0,
+        -14.0,
+        0.0
+      ],
+      "max": [
+        20.0,
+        14.0,
+        6.0
+      ]
+    }
+  },
+  "features": {
+    "threads": [
+      {
+        "kind": "tapped",
+        "thread": "M3x0.5",
+        "depth_mm": 4.0,
+        "note": "One hole on the +X side of the pocket. The solid shows the 2.5 mm tap drill, not the thread."
+      }
+    ],
+    "tolerance_notes": [
+      "Pocket floor flat within 0.05 mm."
+    ],
+    "critical_faces": [
+      "pocket_floor",
+      "top"
+    ],
+    "notes": [
+      "Pocket corner radius is 2 mm, for a 4 mm end mill."
+    ]
+  },
+  "warnings": [],
+  "files": {
+    "model.step": {
+      "sha256": "0627cd93857ddb7aeab4134da1b023e07941c5d95a6fa3103ada2329b4224d77",
+      "bytes": 48881,
+      "role": "solid"
+    }
+  }
+}

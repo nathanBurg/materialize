@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "materialize"
+version = "0.1.0"
+description = "Iterate a physical design against a real machine."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+dependencies = [
+  "build123d>=0.13,<0.14",
+  "pillow>=10",
+  "boto3>=1.35.2",
+  "gmsh>=4.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "moto[server]>=5", "ezdxf>=1.0"]
+
+[project.scripts]
+materialize = "materialize.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["materialize*"]
+
+[tool.setuptools.package-data]
+materialize = [
+  "viewer/index.html", "viewer/viewer.js",
+  "viewer/browse.html", "viewer/browse.js", "viewer/camera.js", "viewer/browse-annotations.js", "viewer/glb.js",
+  "viewer/vendor/*.js", "viewer/vendor/LICENSE", "manufacture/rules.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: FEA/CalculiX, gmsh, real Orca slicing, and full example builds",
+]

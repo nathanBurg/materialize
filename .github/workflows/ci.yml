@@ -1,0 +1,111 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install and test
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest -q -m "not slow"
+
+  rust:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Test
+        run: cargo test --locked --workspace
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  # Builds the printer and gateway so test_print and test_probe run on PRs.
+  # The full suite, including those tests, also runs in scripts/check-local.sh.
+  printer:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Build binaries and run print tests
+        run: |
+          cargo build --locked -p materialize-printer-cli -p materialize-gateway
+          python -m pip install -e ".[dev]"
+          python -m pytest -q tests/test_print.py tests/test_probe.py
+
+  # Full example slices need the worker image and Orca. Run this by hand:
+  # gh workflow run ci.yml --ref <branch>
+  # Do not put this job on pull_request or push. scripts/check-local.sh is
+  # the required check before review.
+  # Orca's host libraries are installed in the worker image from
+  # tools/apt-packages.txt: libglu1-mesa, libsoup-3.0-0,
+  # libwebkit2gtk-4.1-0, libjavascriptcoregtk-4.1-0, and libmspack0t64.
+  # Debian 12 and Ubuntu 22.04 install libmspack0 instead of libmspack0t64.
+  slice:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Slice the example in the worker image
+        run: |
+          docker build -t materialize-worker .
+          docker run --rm materialize-worker bash -lc '
+            set -euo pipefail
+            slice_one() {
+              local job="$1"
+              if ! out=$(materialize slice "$job"); then
+                printf "%s\n" "$out" >&2
+                exit 1
+              fi
+              printf "%s\n" "$out"
+              test -s "$job/job.gcode.3mf"
+              python3 -c "import json,sys; payload=json.loads(sys.argv[1]); grams=float(payload[\"estimated_grams\"] or 0); raise SystemExit(0 if grams > 0 else 1)" "$out"
+            }
+            for part in stage_clip calibration_cube cam3_mount slide_clip; do
+              materialize build "/src/examples/$part/part.py" --out "/tmp/$part"
+              materialize approve "/tmp/$part" design
+              slice_one "/tmp/$part"
+            done
+            MATERIALIZE_PRINTER=p1s materialize build /src/examples/heatset_boss/part.py --out /tmp/heatset_boss
+            materialize approve /tmp/heatset_boss design
+            if ! out=$(materialize slice /tmp/heatset_boss); then
+              printf "%s\n" "$out" >&2
+              exit 1
+            fi
+            printf "%s\n" "$out"
+            test -s /tmp/heatset_boss/job.gcode.3mf
+            python3 -c "import json,sys; payload=json.loads(sys.argv[1]); grams=float(payload[\"estimated_grams\"] or 0); seconds=float(payload[\"estimated_seconds\"] or 0); raise SystemExit(0 if grams > 0 and seconds > 0 and payload.get(\"printer\") == \"p1s\" else 1)" "$out"
+            materialize verify-bosses /tmp/heatset_boss
+          '

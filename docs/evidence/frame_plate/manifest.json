@@ -1,0 +1,50 @@
+{
+  "schema": "materialize.manufacture.v1",
+  "generated_at": "2026-11-10T00:00:00+00:00",
+  "design_id": "frame_plate",
+  "design_version": "1",
+  "git_sha": "0000000000000000000000000000000000000000",
+  "process": "plate_cutting",
+  "material": "6061-T6 aluminum",
+  "stock_thickness_mm": 3.0,
+  "finish": "deburred",
+  "units": "mm",
+  "step_schema": null,
+  "geometry": {
+    "solids": 1,
+    "volume_mm3": 8231.049567,
+    "bounding_box_mm": {
+      "min": [
+        -40.0,
+        -20.0,
+        0.0
+      ],
+      "max": [
+        40.0,
+        20.0,
+        3.0
+      ]
+    }
+  },
+  "features": {
+    "threads": [],
+    "tolerance_notes": [
+      "Mounting-hole pattern within \u00b10.1 mm."
+    ],
+    "critical_faces": [
+      "top",
+      "bottom"
+    ],
+    "notes": [
+      "Corner holes are M3 clearance, 3.4 mm, not tapped."
+    ]
+  },
+  "warnings": [],
+  "files": {
+    "profile.dxf": {
+      "sha256": "e774828066bbece8c32f41d102b211050cdc6ea83386157272d7f7fb9b09a13b",
+      "bytes": 649,
+      "role": "profile"
+    }
+  }
+}

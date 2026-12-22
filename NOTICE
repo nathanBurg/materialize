@@ -1,0 +1,8 @@
+materialize
+Copyright 2026 Nathan Burg
+
+Original code is licensed under Apache-2.0.
+The presets in profiles/orca derive from OrcaSlicer 2.4.2 and remain AGPL-3.0-only.
+materialize uses gmsh (GPL-2.0-or-later) in process. Anyone distributing
+materialize together with gmsh must do so under GPL-3.0 terms.
+OrcaSlicer, CalculiX and OpenSCAD are separate programs under their own licenses.

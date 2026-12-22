@@ -1,0 +1,27 @@
+[package]
+name = "materialize-gateway"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Authenticated HTTP gateway in front of a Bambu Lab printer"
+
+[lib]
+name = "materialize_gateway"
+path = "src/lib.rs"
+
+[[bin]]
+name = "materialize-gateway"
+path = "src/main.rs"
+
+[dependencies]
+materialize-printer = { path = "../printer" }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+axum.workspace = true
+async-stream.workspace = true
+futures-util.workspace = true
+rustls.workspace = true
+sha2.workspace = true

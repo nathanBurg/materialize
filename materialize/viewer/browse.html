@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>materialize store browser</title>
+  <script type="importmap">
+    {"imports":{"three":"/vendor/three.module.js","three/addons/controls/OrbitControls.js":"/vendor/OrbitControls.js"}}
+  </script>
+  <link rel="modulepreload" href="/camera.js">
+  <style>
+    :root { color-scheme: dark; font: 15px system-ui, sans-serif; background: #121418; color: #e4e8ef; }
+    body { margin: 0; }
+    header, aside, main { padding: 1rem; min-width: 0; }
+    header { display: flex; align-items: baseline; gap: 1.5rem; background: #1b1f27; border-bottom: 1px solid #313744; }
+    h1 { font-size: 1.2rem; margin: 0; }
+    a { color: #f0ac68; }
+    [hidden] { display: none !important; }
+    #layout { display: grid; grid-template-columns: minmax(14rem, 27%) 1fr; min-height: 85vh; }
+    aside { background: #1b1f27; border-right: 1px solid #313744; }
+    nav, #tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+    button { border: 1px solid #313744; border-radius: .3rem; padding: .45rem .65rem; background: #232833; color: inherit; font: inherit; cursor: pointer; }
+    button:hover { border-color: #f0ac68; }
+    button[aria-selected=true], .entry[aria-current=true] { background: #403025; border-color: #e08a3c; }
+    #entries { list-style: none; margin: .8rem 0; padding: 0; }
+    .entry { width: 100%; text-align: left; overflow-wrap: anywhere; margin-bottom: .25rem; }
+    #selected { overflow-wrap: anywhere; color: #bdc5d4; }
+    #stage { position: relative; height: min(72vh, 760px); margin: .75rem 0; border: 1px solid #313744; border-radius: .3rem; }
+    #stage canvas { display: block; width: 100%; height: 100%; }
+    #plate { max-width: min(100%, 320px); }
+    #slider { writing-mode: vertical-lr; direction: rtl; flex: 1; width: 1.2rem; }
+    #layer-controls { position: absolute; inset: .5rem .5rem .5rem auto; display: flex; flex-direction: column; align-items: center; }
+    #layer-label { position: absolute; right: 2.5rem; white-space: nowrap; background: #171a20dd; padding: .2rem; pointer-events: none; }
+    #scene-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+    #scene-side { width: min(25vw, 18rem); max-height: 72vh; overflow: auto; overflow-wrap: anywhere; }
+    #scene-side button, #home button, #actions button { margin: .15rem; }
+    #stage canvas.stroke { position: absolute; inset: 0; pointer-events: none; }
+    #stage .annotation-card { position: absolute; z-index: 2; padding: .5rem; background: #232833; max-width: 90%; }
+    #stage .annotation-card textarea { display: block; width: min(20rem, 50vw); }
+    #stage .annotation-marker { position: absolute; transform: translate(-50%, -50%); color: #171a20; background: #ffc76b; border-radius: 100%; padding: .2rem .45rem; }
+    #navigation-error { padding: .65rem; border: 1px solid #e08a3c; border-radius: .3rem; }
+    #annotation-list ol { list-style: none; padding: 0; }
+    #annotation-list [role=alert]:empty { display: none; }
+    #annotation-list summary { cursor: pointer; }
+    #annotation-list textarea { box-sizing: border-box; width: 100%; }
+    .annotation-thread { display: grid; gap: .35rem; }
+    .annotation-event { padding: .45rem; background: #232833; border-radius: .4rem; }
+    .annotation-event p { white-space: pre-wrap; margin: .35rem 0; }
+    .annotation-event a { display: block; }
+    .annotation-chip, .annotation-badge { font-size: .78rem; padding: .1rem .4rem; border-radius: .6rem; background: #313744; }
+    .annotation-badge, button.annotation-primary { background: #ffc76b; color: #171a20; }
+    .annotation-resolved > details > summary { color: #a7afbd; }
+    #stage .annotation-marker.annotation-resolved { opacity: .45; }
+    #slice-legend { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #slice-picker { max-width: 100%; }
+    #home article { border-bottom: 1px solid #313744; padding: .5rem 0; }
+    #home .about { color: #9aa3b2; font-size: .85rem; margin: .2rem 0; }
+    #home time { margin-left: .5rem; }
+    details, section { margin: .8rem 0; }
+    h2 { font-size: 1rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #1b1f27; padding: .65rem; }
+    #hashes button { margin: 0 .4rem .4rem 0; }
+    @media (max-width: 650px) {
+      #layout { grid-template-columns: 1fr; }
+      aside { max-height: 38vh; overflow: auto; border-right: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header><h1>materialize store browser</h1><a id="home-link" href="/browse">Home</a></header>
+  <div id="layout">
+    <aside aria-label="Store objects">
+      <nav id="crumbs" aria-label="Folder breadcrumb"></nav>
+      <ul id="entries"></ul>
+      <button id="more" hidden>Load more</button>
+      <p id="list-status" role="status"></p>
+    </aside>
+    <main>
+      <p id="navigation-error" role="alert" hidden></p>
+      <section id="home"></section>
+      <p id="selected"></p>
+      <select id="revision-picker" aria-label="Part revision" hidden></select>
+      <div id="actions"></div>
+      <a id="raw-object" download hidden>Download object</a>
+      <div id="tabs" role="tablist" aria-label="Object views" hidden>
+        <button id="assembly-tab" role="tab" aria-controls="panel" data-tab="Assembly">Assembly</button>
+        <button id="cad-tab" role="tab" aria-controls="panel" data-tab="CAD">CAD</button>
+        <button id="slice-tab" role="tab" aria-controls="panel" data-tab="Slice">Slice</button>
+        <button id="meta-tab" role="tab" aria-controls="panel" data-tab="Metadata">Metadata</button>
+      </div>
+      <div id="panel" role="tabpanel" hidden>
+        <p id="status" role="status"></p>
+        <div id="scene-tools" hidden>
+          <button id="fit">Fit</button>
+          <button id="annotate" aria-pressed="false">Annotate</button>
+          <span id="annotate-status" role="status"></span>
+        </div>
+        <select id="slice-picker" aria-label="Available slices" hidden></select>
+        <div id="scene-layout">
+          <div id="stage" tabindex="0" hidden></div>
+          <section id="scene-side" hidden>
+            <div id="assembly-parts"></div>
+            <div id="annotation-list"></div>
+          </section>
+        </div>
+        <div id="slice" hidden>
+          <div id="slice-legend"></div>
+          <p id="slice-stats"></p>
+          <img id="plate" alt="Sliced plate preview" hidden>
+        </div>
+        <div id="metadata" hidden></div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/browse.js"></script>
+</body>
+</html>
