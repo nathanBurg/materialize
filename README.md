@@ -11,11 +11,6 @@
 
 Parts and assemblies are written in [build123d](https://github.com/gumyr/build123d) Python. Every build runs geometric QA against a design playbook, and features that flex, snap, clamp, or press-fit get functional verification, including gmsh + CalculiX FEA for compliant clamps. Approved designs are sliced with OrcaSlicer and checked again in the gcode. Approved jobs go to Bambu Lab printers through a Rust printer client and an authenticated gateway, with status, camera frames, and a recorded outcome. A local 3D viewer shows every published revision, assemblies, and sliced toolpaths layer by layer.
 
-<p align="center">
-  <img src="docs/images/viewer-assembly-screw-clamp.png" alt="Full screw clamp assembly in the local 3D viewer" width="100%"><br>
-  <sub><code>examples/screw_clamp</code> in the local 3D viewer (<code>materialize view</code>): multi-part assembly tree, cutaway housing, and Explode slider</sub>
-</p>
-
 <table>
   <tr>
     <td align="center" width="50%"><img src="docs/images/hero-cam3-rig.png" alt="Raspberry Pi Camera Module 3 on the printed cam3 mount"><br><sub><code>examples/cam3_rig</code>: Camera Module 3 on the printed cam3 mount</sub></td>
@@ -23,7 +18,7 @@ Parts and assemblies are written in [build123d](https://github.com/gumyr/build12
   </tr>
   <tr>
     <td align="center" width="50%"><img src="docs/images/toolpath-cam3-mount-layer60.png" alt="cam3 mount toolpaths at layer 60 of 105, colored by feature"><br><sub>OrcaSlicer toolpaths of <code>cam3_mount</code> at layer 60 of 105, colored by feature</sub></td>
-    <td align="center" width="50%"><img src="docs/images/viewer-browse-cam3-mount.png" alt="The local 3D viewer showing the cam3 mount"><br><sub>The local 3D viewer and store browser (<code>materialize view</code>)</sub></td>
+    <td align="center" width="50%"><img src="docs/images/viewer-assembly-screw-clamp.png" alt="Full screw clamp assembly in the local 3D viewer"><br><sub>The local 3D viewer showing <code>examples/screw_clamp</code> (<code>materialize view</code>)</sub></td>
   </tr>
 </table>
 
