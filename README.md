@@ -1,4 +1,4 @@
-# materialize
+# materialize: agent-driven CAD to 3D print pipeline
 
 <p align="center">
   <a href="https://github.com/nathanBurg/materialize/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/nathanBurg/materialize/actions/workflows/ci.yml/badge.svg"></a>
@@ -52,6 +52,8 @@ flowchart LR
 ## Quick start
 
 Three steps to build and view a first part. Python 3.11 or newer is required. OrcaSlicer is only needed for slicing.
+
+On Debian and Ubuntu, install `libglu1-mesa` first with `sudo apt-get install libglu1-mesa`. The gmsh Python wheel needs the system `libGLU.so.1`, and `import gmsh` fails without it.
 
 **1. Install the tool**
 
@@ -107,9 +109,17 @@ python -m materialize publish jobs/clip
 python -m materialize view jobs
 ```
 
+`publish` requires a clean git working tree in the project, including no untracked files, so commit the design first. An untracked file counts as dirty, for example a `check.json` saved in the project root. It stops with `working tree is dirty; commit the design or pass --allow-dirty`.
+
 Open the printed URL (usually [the local viewer](http://127.0.0.1:8765/)). Orbit the model and use [Browse](http://127.0.0.1:8765/browse) to inspect the published revision and sliced toolpaths. The print file is `jobs/clip/job.gcode.3mf`. Stop the viewer with Ctrl+C, then follow the [printer quick start](docs/printer-setup.md) for a fake printer or a P1S.
 
-`init` writes a short project `AGENTS.md`. Give your agent the path to `$MATERIALIZE_HOME/skills/materialize/SKILL.md` for the [full workflow](skills/materialize/SKILL.md), plus this README for slicing, viewing and printing. See also the [tool instructions](AGENTS.md) and [harness guides](docs/harnesses/README.md).
+`init` writes a short project `AGENTS.md`. Give your agent the path to `$MATERIALIZE_HOME/skills/materialize/SKILL.md` for the [full workflow](skills/materialize/SKILL.md), plus this README for slicing, viewing and printing. To install the skill into a project with the skills CLI, run this from the project root:
+
+```sh
+npx --yes skills add nathanBurg/materialize -y
+```
+
+The skill is copied to `.agents/skills/materialize/SKILL.md`, and a `skills-lock.json` is written. Keep the `-y`, because without it the command stops at an agent selection prompt when no input is available. Its relative links, such as `docs/playbook.md`, point into the materialize checkout. See also the [tool instructions](AGENTS.md) and [harness guides](docs/harnesses/README.md).
 
 The Python CLI can read storage and annotation settings from a gitignored `.env`. Keep secrets out of `materialize.toml` and command flags. Export Orca, viewer bind, printer and gateway settings in the shell.
 
