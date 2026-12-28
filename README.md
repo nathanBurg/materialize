@@ -9,6 +9,8 @@
 
 **materialize is a command-line toolchain that takes a parametric CAD design to a checked, sliced, and printed physical prototype, built to be driven by an AI agent or by hand.**
 
+**For agents:** install the skill into your project with `npx --yes skills add nathanBurg/materialize -y`, or point your agent at [skills/materialize/SKILL.md](skills/materialize/SKILL.md). Most CLI commands print JSON results. Start with the [quick start](#quick-start).
+
 Parts and assemblies are written in [build123d](https://github.com/gumyr/build123d) Python. Every build runs geometric QA against a design playbook, and features that flex, snap, clamp, or press-fit get functional verification, including gmsh + CalculiX FEA for compliant clamps. Approved designs are sliced with OrcaSlicer and checked again in the gcode. Approved jobs go to Bambu Lab printers through a Rust printer client and an authenticated gateway, with status, camera frames, and a recorded outcome. A local 3D viewer shows every published revision, assemblies, and sliced toolpaths layer by layer.
 
 <table>
