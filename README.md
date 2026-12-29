@@ -296,6 +296,10 @@ python -m materialize view jobs/screw_clamp
   </tr>
 </table>
 
+### Assembly example: olive planter
+
+The [olive planter](examples/olive_planter/) combines a pot, an elevated drip tray, and a removable twist valve that feeds a channel around the rim.
+
 Published assemblies may have `view.json`, `placement.json`, or both. The viewer can show a placement-only assembly. If a `placement.json` has no usable positions, it can fall back to an expanded plan under `plans/` in the store, or to a local file passed with `--placement FILE`. Parts without recorded placement appear in a staging row.
 
 <details>
